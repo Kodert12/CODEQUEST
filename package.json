@@ -1,0 +1,27 @@
+{
+  "name": "codequest-desktop",
+  "version": "5.0.0",
+  "description": "Academia CodeQuest",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "37.2.6",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.codequest.academia",
+    "productName": "CodeQuest",
+    "files": [
+      "main.js",
+      "preload.js",
+      "CodeQuest.html",
+      "content/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
