@@ -12,6 +12,7 @@ import { profileRoutes } from './routes/profile.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDistDir = path.resolve(__dirname, '../../web/dist');
+const legacyAcademiaPath = path.resolve(__dirname, '../../../legacy/CodeQuest.html');
 
 const app = Fastify({
   logger: {
@@ -34,6 +35,15 @@ app.get('/api/health', async () => ({
   version: '6.0.0',
   openAiConfigured: Boolean(env.openAiApiKey),
 }));
+
+app.get('/academia-raw', async (_request, reply) => {
+  if (!fs.existsSync(legacyAcademiaPath)) {
+    return reply.code(404).send({ error: 'Academia original no encontrada.' });
+  }
+  return reply
+    .type('text/html; charset=utf-8')
+    .send(fs.createReadStream(legacyAcademiaPath));
+});
 
 await app.register(authRoutes);
 await app.register(projectRoutes);

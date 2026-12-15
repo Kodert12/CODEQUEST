@@ -10,6 +10,7 @@ import {
   Award,
   Sparkles,
   BarChart3,
+  GraduationCap,
 } from 'lucide-react';
 import type { ProjectSummary, Track } from '../lib/api';
 
@@ -19,6 +20,7 @@ interface CatalogViewProps {
   onOpenProject: (slug: string) => void;
   onOpenCertificate: (publicCode: string) => void;
   onOpenProfile: () => void;
+  onOpenAcademia: () => void;
 }
 
 const TRACK_META: Record<
@@ -102,6 +104,7 @@ export function CatalogView({
   onOpenProject,
   onOpenCertificate,
   onOpenProfile,
+  onOpenAcademia,
 }: CatalogViewProps) {
   const [filter, setFilter] = useState<'ALL' | Track>('ALL');
 
@@ -122,26 +125,35 @@ export function CatalogView({
         <div className="relative z-10 space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#d7ceff]">
             <Sparkles className="h-3.5 w-3.5 text-[#56dec1]" />
-            CodeQuest · Academia Full-Stack de Ingeniería
+            CodeQuest · Academia Desde Cero + Proyectos Full-Stack
           </div>
 
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Construye proyectos reales en SQL, Python y Java
+            Aprende desde cero y construye proyectos reales
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-[#e7e1ff] sm:text-base">
-            Tu interfaz clásica de CodeQuest ahora potenciada con IDE multi-archivo (Monaco),
-            sandbox real con unit tests visibles y ocultos, y evaluación técnica instantánea.
+            Empieza con tu Academia guiada (SQL, Python, Java, Matemáticas para lógica e Inglés
+            técnico) o practica directo en el IDE multi-archivo con tests reales y revisión IA.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onOpenAcademia}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#3b2378] shadow-md transition hover:-translate-y-0.5 hover:bg-[#f4f2ff]"
+            >
+              <GraduationCap className="h-4 w-4" />
+              Academia Desde Cero (SQL · Py · Java · Mate · Inglés)
+            </button>
+
             {nextProject && (
               <button
                 type="button"
                 onClick={() => onOpenProject(nextProject.slug)}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#3b2378] shadow-md transition hover:-translate-y-0.5 hover:bg-[#f4f2ff]"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/25"
               >
-                {completedStages > 0 ? 'Continuar misión' : 'Empezar ahora'}
+                {completedStages > 0 ? 'Continuar Proyecto' : 'Ir a Proyectos'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}
@@ -149,10 +161,10 @@ export function CatalogView({
             <button
               type="button"
               onClick={onOpenProfile}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15"
             >
               <BarChart3 className="h-4 w-4" />
-              Ver Skill Tree
+              Skill Tree
             </button>
           </div>
 

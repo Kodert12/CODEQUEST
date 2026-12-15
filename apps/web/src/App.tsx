@@ -9,6 +9,8 @@ import {
   Waves,
   Sparkles,
   CheckCircle2,
+  GraduationCap,
+  ExternalLink,
 } from 'lucide-react';
 import {
   api,
@@ -26,12 +28,16 @@ import { AuthModal } from './components/AuthModal';
 
 type RouteState =
   | { view: 'catalog' }
+  | { view: 'academia' }
   | { view: 'workspace'; slug: string }
   | { view: 'profile' }
   | { view: 'certificate'; publicCode: string };
 
 function parseLocation(): RouteState {
   const path = window.location.pathname;
+  if (path === '/academia') {
+    return { view: 'academia' };
+  }
   if (path.startsWith('/project/')) {
     return { view: 'workspace', slug: decodeURIComponent(path.replace('/project/', '')) };
   }
@@ -69,6 +75,8 @@ export function App() {
     const url =
       next.view === 'catalog'
         ? '/'
+        : next.view === 'academia'
+        ? '/academia'
         : next.view === 'workspace'
         ? `/project/${encodeURIComponent(next.slug)}`
         : next.view === 'profile'
@@ -145,11 +153,11 @@ export function App() {
 
   const totalStages = projects.reduce((sum, p) => sum + p.stagesCount, 0);
   const completedStages = projects.reduce((sum, p) => sum + p.passedStagesCount, 0);
-  const isWorkspace = route.view === 'workspace';
+  const isFullWidth = route.view === 'workspace' || route.view === 'academia';
 
   return (
     <div
-      className={`min-h-screen pb-20 md:pb-0 ${isWorkspace ? 'pb-0' : ''}`}
+      className={`min-h-screen ${isFullWidth ? 'pb-0' : 'pb-20 md:pb-0'}`}
       style={{ color: 'var(--text)' }}
     >
       {/* Original CodeQuest Topbar */}
@@ -162,7 +170,7 @@ export function App() {
       >
         <div
           className={`mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6 ${
-            isWorkspace ? 'max-w-full' : 'max-w-6xl'
+            isFullWidth ? 'max-w-full' : 'max-w-6xl'
           }`}
         >
           {/* Brand Mark */}
@@ -201,6 +209,20 @@ export function App() {
               >
                 <FolderGit2 className="h-3.5 w-3.5" />
                 Proyectos
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'academia' })}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition"
+                style={
+                  route.view === 'academia'
+                    ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                    : { color: 'var(--dim)' }
+                }
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                Academia Desde Cero
               </button>
 
               <button
@@ -305,7 +327,7 @@ export function App() {
         </div>
       </header>
 
-      {bootError && route.view !== 'certificate' ? (
+      {bootError && route.view !== 'certificate' && route.view !== 'academia' ? (
         <div className="mx-auto max-w-xl px-4 py-16 text-center">
           <div className="cq-card p-6">
             <h2 className="text-base font-semibold" style={{ color: 'var(--red)' }}>
@@ -325,7 +347,54 @@ export function App() {
               onOpenProject={(slug) => navigate({ view: 'workspace', slug })}
               onOpenCertificate={(publicCode) => navigate({ view: 'certificate', publicCode })}
               onOpenProfile={() => navigate({ view: 'profile' })}
+              onOpenAcademia={() => navigate({ view: 'academia' })}
             />
+          )}
+
+          {route.view === 'academia' && (
+            <div className="flex h-[calc(100vh-4rem)] flex-col">
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs"
+                style={{
+                  backgroundColor: 'var(--card)',
+                  borderColor: 'var(--line)',
+                  color: 'var(--dim)',
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                  <span className="font-semibold" style={{ color: 'var(--text)' }}>
+                    Academia Desde Cero
+                  </span>
+                  <span className="hidden sm:inline">
+                    · SQL, Python, Java, Matemáticas para lógica e Inglés técnico paso a paso
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="/academia-raw"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="cq-btn-soft inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
+                  >
+                    Pantalla completa
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ view: 'catalog' })}
+                    className="cq-btn-primary rounded-lg px-2.5 py-1 text-[11px] font-semibold"
+                  >
+                    Ir a Proyectos Reales
+                  </button>
+                </div>
+              </div>
+              <iframe
+                src="/academia-raw"
+                title="CodeQuest Academia Desde Cero"
+                className="w-full flex-1 border-0"
+              />
+            </div>
           )}
 
           {route.view === 'workspace' && (
@@ -379,9 +448,9 @@ export function App() {
       )}
 
       {/* Original CodeQuest Mobile Bottom Nav */}
-      {!isWorkspace && (
+      {!isFullWidth && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 gap-1 border-t px-2 py-1.5 backdrop-blur-md md:hidden print:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 border-t px-2 py-1.5 backdrop-blur-md md:hidden print:hidden"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--card) 95%, transparent)',
             borderColor: 'var(--line)',
@@ -400,6 +469,15 @@ export function App() {
           >
             <FolderGit2 className="h-4 w-4" />
             Proyectos
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'academia' })}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold"
+            style={{ color: 'var(--dim)' }}
+          >
+            <GraduationCap className="h-4 w-4" />
+            Academia
           </button>
           <button
             type="button"

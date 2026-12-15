@@ -18,8 +18,9 @@ COPY apps/api/prisma ./apps/api/prisma
 
 RUN npm ci
 
-# Copy application source
+# Copy application source and original self-contained Academia
 COPY apps ./apps
+COPY legacy/CodeQuest.html ./legacy/CodeQuest.html
 
 # Generate Prisma client and build both API and Web
 RUN npx --workspace=apps/api prisma generate && npm run build

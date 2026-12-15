@@ -7,6 +7,7 @@ apps/web/dist
 apps/api/.env
 apps/web/.env
 .git
-legacy
+legacy/*
+!legacy/CodeQuest.html
 *.log
 *.sqlite
