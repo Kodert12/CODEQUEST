@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Database,
   Terminal,
@@ -11,8 +11,14 @@ import {
   Sparkles,
   BarChart3,
   GraduationCap,
+  BookOpen,
 } from 'lucide-react';
 import type { ProjectSummary, Track } from '../lib/api';
+import {
+  getProjectReadiness,
+  readAcademiaProgress,
+  TOTAL_ACADEMIA_LESSONS,
+} from '../lib/curriculumBridge';
 
 interface CatalogViewProps {
   projects: ProjectSummary[];
@@ -107,11 +113,23 @@ export function CatalogView({
   onOpenAcademia,
 }: CatalogViewProps) {
   const [filter, setFilter] = useState<'ALL' | Track>('ALL');
+  const [academia, setAcademia] = useState(readAcademiaProgress);
+
+  useEffect(() => {
+    const sync = () => setAcademia(readAcademiaProgress());
+    window.addEventListener('focus', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const visible = filter === 'ALL' ? projects : projects.filter((p) => p.track === filter);
   const totalStages = projects.reduce((sum, p) => sum + p.stagesCount, 0);
   const completedStages = projects.reduce((sum, p) => sum + p.passedStagesCount, 0);
   const globalPct = totalStages > 0 ? Math.round((completedStages / totalStages) * 100) : 0;
+  const academiaPct = Math.round((academia.totalCompletedLessons / TOTAL_ACADEMIA_LESSONS) * 100);
 
   const nextProject =
     projects.find((p) => p.passedStagesCount > 0 && p.passedStagesCount < p.stagesCount) ||
@@ -134,7 +152,7 @@ export function CatalogView({
 
           <p className="max-w-xl text-sm leading-relaxed text-[#e7e1ff] sm:text-base">
             Empieza con tu Academia guiada (SQL, Python, Java, Matemáticas para lógica e Inglés
-            técnico) o practica directo en el IDE multi-archivo con tests reales y revisión IA.
+            técnico) y aplica cada concepto directamente en los 9 proyectos reales con IDE y tests.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -171,8 +189,12 @@ export function CatalogView({
           {/* Compact Progress Strip inside Hero */}
           <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-[#e7e1ff]">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 font-medium">
+              <GraduationCap className="h-3.5 w-3.5 text-[#b2a3ff]" />
+              Academia: <strong className="font-mono text-white">{academia.totalCompletedLessons}/{TOTAL_ACADEMIA_LESSONS}</strong> ({academiaPct}%)
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 font-medium">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#56dec1]" />
-              Progreso global: <strong className="font-mono text-white">{completedStages}/{totalStages}</strong> ({globalPct}%)
+              Proyectos: <strong className="font-mono text-white">{completedStages}/{totalStages}</strong> ({globalPct}%)
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 font-medium">
               <Sparkles className="h-3.5 w-3.5 text-[#ffb275]" />
@@ -183,6 +205,68 @@ export function CatalogView({
 
         <div className="flex items-center justify-center">
           <OrbitMascot />
+        </div>
+      </section>
+
+      {/* Unified Learning Path: Academia -> Projects */}
+      <section className="cq-card grid grid-cols-1 gap-4 p-5 md:grid-cols-2">
+        <div className="cq-panel flex flex-col justify-between gap-3 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+                Paso 1 · Fundamentos desde cero
+              </div>
+              <h2 className="mt-1 text-base font-bold" style={{ color: 'var(--text)' }}>
+                Academia (SQL, Python, Java, Mate e Inglés)
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--dim)' }}>
+                Domina sintaxis, lógica matemática y vocabulario técnico en inglés antes o mientras construyes cada proyecto.
+              </p>
+            </div>
+            <span className="cq-chip shrink-0 px-2.5 py-1 font-mono text-xs">
+              {academia.xp} XP
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span style={{ color: 'var(--dim)' }}>
+              SQL <strong style={{ color: 'var(--text)' }}>{academia.completedByTrack.SQL}/30</strong> · Python{' '}
+              <strong style={{ color: 'var(--text)' }}>{academia.completedByTrack.PYTHON}/30</strong> · Java{' '}
+              <strong style={{ color: 'var(--text)' }}>{academia.completedByTrack.JAVA}/30</strong>
+            </span>
+            <button
+              type="button"
+              onClick={onOpenAcademia}
+              className="cq-btn-soft inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Estudiar en Academia
+            </button>
+          </div>
+        </div>
+
+        <div className="cq-panel flex flex-col justify-between gap-3 p-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--green)' }}>
+              Paso 2 · Aplicación en proyectos reales
+            </div>
+            <h2 className="mt-1 text-base font-bold" style={{ color: 'var(--text)' }}>
+              Cada proyecto enlaza sus lecciones, lógica e inglés
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--dim)' }}>
+              Dentro de cada reto verás exactamente qué lecciones de la Academia te preparan, la lógica matemática detrás del problema y un glosario de inglés técnico.
+            </p>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span style={{ color: 'var(--dim)' }}>
+              Etapas superadas:{' '}
+              <strong className="font-mono" style={{ color: 'var(--text)' }}>
+                {completedStages}/{totalStages}
+              </strong>
+            </span>
+            <span className="font-mono font-semibold" style={{ color: 'var(--green)' }}>
+              {globalPct}% del portafolio
+            </span>
+          </div>
         </div>
       </section>
 
@@ -231,6 +315,7 @@ export function CatalogView({
             : 0;
           const isComplete =
             project.passedStagesCount === project.stagesCount && project.stagesCount > 0;
+          const readiness = getProjectReadiness(project.slug, academia);
 
           return (
             <article
@@ -309,6 +394,32 @@ export function CatalogView({
                     </span>
                   ))}
                 </div>
+
+                {readiness.bridge && (
+                  <div
+                    className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px]"
+                    style={{
+                      backgroundColor: 'var(--panel)',
+                      border: '1px solid var(--line)',
+                    }}
+                  >
+                    <div className="flex items-center gap-1.5" style={{ color: 'var(--dim)' }}>
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                      <span>
+                        <strong style={{ color: 'var(--text)' }}>{readiness.bridge.recommendedLevel}</strong> ·{' '}
+                        {readiness.completedCount}/{readiness.totalCount} lecciones base
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onOpenAcademia}
+                      className="font-bold underline-offset-2 hover:underline"
+                      style={{ color: readiness.percent === 100 ? 'var(--green)' : 'var(--accent)' }}
+                    >
+                      {readiness.percent === 100 ? 'Base lista ✓' : 'Repasar base'}
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 border-t pt-4" style={{ borderColor: 'var(--line)' }}>

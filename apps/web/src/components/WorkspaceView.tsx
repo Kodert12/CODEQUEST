@@ -20,6 +20,9 @@ import {
   ChevronDown,
   MessageSquareCode,
   Send,
+  GraduationCap,
+  BookOpen,
+  Languages,
 } from 'lucide-react';
 import {
   api,
@@ -30,11 +33,13 @@ import {
   type WorkspaceFile,
 } from '../lib/api';
 import type { ThemeMode } from '../lib/theme';
+import { getProjectReadiness, readAcademiaProgress } from '../lib/curriculumBridge';
 
 interface WorkspaceViewProps {
   slug: string;
   theme: ThemeMode;
   onBack: () => void;
+  onOpenAcademia: () => void;
   onProjectUpdated: () => void;
   onOpenCertificate: (publicCode: string) => void;
 }
@@ -200,12 +205,16 @@ export function WorkspaceView({
   slug,
   theme,
   onBack,
+  onOpenAcademia,
   onProjectUpdated,
   onOpenCertificate,
 }: WorkspaceViewProps) {
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [loadState, setLoadState] = useState<{ slug: string; error: string } | null>(null);
   const [runError, setRunError] = useState('');
+  const [bridgeOpen, setBridgeOpen] = useState(false);
+  const academiaProgress = readAcademiaProgress();
+  const readiness = getProjectReadiness(slug, academiaProgress);
 
   const [stageIdx, setStageIdx] = useState(1);
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
@@ -725,6 +734,104 @@ export function WorkspaceView({
                         {h}
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {readiness.bridge && (
+                  <div className="rounded-xl border border-violet-400/25 bg-[#0f1324] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setBridgeOpen((o) => !o)}
+                      className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-white/[0.03]"
+                    >
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4 text-violet-300 shrink-0" />
+                        <div>
+                          <div className="text-xs font-bold text-slate-100">
+                            Puente desde Academia · Base recomendada
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {readiness.bridge.recommendedLevel} · {readiness.completedCount}/{readiness.totalCount} lecciones · Mate + Inglés
+                          </div>
+                        </div>
+                      </div>
+                      {bridgeOpen ? (
+                        <ChevronDown className="h-4 w-4 text-slate-400" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-slate-400" />
+                      )}
+                    </button>
+
+                    {bridgeOpen && (
+                      <div className="space-y-4 border-t border-white/10 px-4 py-3.5 text-xs">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-violet-300">
+                              <BookOpen className="h-3.5 w-3.5" />
+                              Lecciones de la Academia aplicadas aquí
+                            </span>
+                            <button
+                              type="button"
+                              onClick={onOpenAcademia}
+                              className="rounded-md bg-violet-500/20 px-2 py-0.5 text-[11px] font-semibold text-violet-200 hover:bg-violet-500/30"
+                            >
+                              Repasar en Academia →
+                            </button>
+                          </div>
+                          <ul className="mt-2 space-y-1.5">
+                            {readiness.bridge.academiaLessons.map((lesson) => {
+                              const done = academiaProgress.completedIds.has(lesson.id);
+                              return (
+                                <li key={lesson.id} className="flex items-center gap-2 text-slate-300">
+                                  <CheckCircle2
+                                    className={`h-3.5 w-3.5 shrink-0 ${
+                                      done ? 'text-emerald-400' : 'text-slate-600'
+                                    }`}
+                                  />
+                                  <span className="font-mono text-[10px] text-slate-500">
+                                    N{lesson.level}
+                                  </span>
+                                  <span>{lesson.title}</span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+
+                        <div>
+                          <div className="font-semibold text-emerald-300">
+                            Lógica y Matemáticas aplicadas
+                          </div>
+                          <ul className="mt-1.5 space-y-1 list-disc pl-4 text-slate-300">
+                            {readiness.bridge.mathLogicFocus.map((item, i) => (
+                              <li key={i} className="leading-relaxed">
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div>
+                          <div className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+                            <Languages className="h-3.5 w-3.5" />
+                            Glosario de Inglés técnico del reto
+                          </div>
+                          <div className="mt-1.5 space-y-1.5">
+                            {readiness.bridge.englishGlossary.map((g) => (
+                              <div
+                                key={g.term}
+                                className="rounded-lg border border-white/10 bg-[#0a0d18] px-2.5 py-1.5"
+                              >
+                                <code className="font-mono text-[11px] font-semibold text-violet-200">
+                                  {g.term}
+                                </code>
+                                <span className="ml-2 text-slate-300">{g.meaning}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

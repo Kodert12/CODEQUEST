@@ -10,13 +10,16 @@ import {
   Check,
   X,
   Loader2,
+  GraduationCap,
 } from 'lucide-react';
 import { api, type ProfileOverview, type User } from '../lib/api';
+import { readAcademiaProgress, TOTAL_ACADEMIA_LESSONS } from '../lib/curriculumBridge';
 
 interface ProfileViewProps {
   overview: ProfileOverview;
   onOpenProject: (slug: string) => void;
   onOpenCertificate: (publicCode: string) => void;
+  onOpenAcademia: () => void;
   onUpgradeAccount: () => void;
   onUserUpdated: (user: User) => void;
 }
@@ -43,11 +46,13 @@ export function ProfileView({
   overview,
   onOpenProject,
   onOpenCertificate,
+  onOpenAcademia,
   onUpgradeAccount,
   onUserUpdated,
 }: ProfileViewProps) {
   const { user, stats, skillTree, activity, certificates, recentSubmissions } = overview;
   const heatmap = buildHeatmapDays(activity);
+  const academia = readAcademiaProgress();
 
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(user.name);
@@ -290,6 +295,67 @@ export function ProfileView({
           <div className="mt-2 font-mono text-2xl font-bold" style={{ color: 'var(--text)' }}>
             {stats.certificatesCount}
           </div>
+        </div>
+      </section>
+
+      {/* Unified Academia Progress */}
+      <section className="cq-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <GraduationCap className="h-5 w-5" style={{ color: 'var(--accent)' }} />
+              <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>
+                Avance en Academia Desde Cero
+              </h2>
+              <span className="cq-chip px-2.5 py-0.5 font-mono text-xs">
+                {academia.xp} XP
+              </span>
+            </div>
+            <p className="mt-1 text-xs" style={{ color: 'var(--dim)' }}>
+              {academia.totalCompletedLessons}/{TOTAL_ACADEMIA_LESSONS} lecciones completadas en SQL, Python y Java · {academia.completedByTrack.REALMS} sesión(es) de Matemáticas/Inglés.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAcademia}
+            className="cq-btn-soft inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
+          >
+            <GraduationCap className="h-4 w-4" />
+            Continuar en Academia
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(
+            [
+              { label: 'SQL Desde Cero', count: academia.completedByTrack.SQL, color: 'var(--green)' },
+              { label: 'Python Desde Cero', count: academia.completedByTrack.PYTHON, color: 'var(--warn)' },
+              { label: 'Java Desde Cero', count: academia.completedByTrack.JAVA, color: 'var(--accent)' },
+            ] as const
+          ).map((item) => {
+            const p = Math.round((item.count / 30) * 100);
+            return (
+              <div key={item.label} className="cq-panel p-3.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold" style={{ color: 'var(--text)' }}>
+                    {item.label}
+                  </span>
+                  <span className="font-mono" style={{ color: 'var(--dim)' }}>
+                    {item.count}/30 ({p}%)
+                  </span>
+                </div>
+                <div
+                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full"
+                  style={{ backgroundColor: 'var(--line)' }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${p}%`, backgroundColor: item.color }}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

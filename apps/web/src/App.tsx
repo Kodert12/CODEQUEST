@@ -402,6 +402,7 @@ export function App() {
               slug={route.slug}
               theme={theme}
               onBack={() => navigate({ view: 'catalog' })}
+              onOpenAcademia={() => navigate({ view: 'academia' })}
               onProjectUpdated={() => {
                 refreshData().catch(() => {});
               }}
@@ -415,6 +416,7 @@ export function App() {
                 overview={overview}
                 onOpenProject={(slug) => navigate({ view: 'workspace', slug })}
                 onOpenCertificate={(publicCode) => navigate({ view: 'certificate', publicCode })}
+                onOpenAcademia={() => navigate({ view: 'academia' })}
                 onUpgradeAccount={() => setAuthOpen(true)}
                 onUserUpdated={(updatedUser) => {
                   setUser(updatedUser);
