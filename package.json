@@ -1,27 +1,22 @@
 {
-  "name": "codequest-desktop",
-  "version": "5.0.0",
-  "description": "Academia CodeQuest",
-  "main": "main.js",
+  "name": "codequest-platform",
+  "version": "6.0.0",
+  "private": true,
+  "description": "CodeQuest Engineering & Data Studio — Full-Stack Project-Based Learning Platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\"",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "db:up": "docker compose up -d postgres",
+    "db:push": "npm run db:push --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api"
   },
   "devDependencies": {
-    "electron": "37.2.6",
-    "electron-builder": "26.0.12"
-  },
-  "build": {
-    "appId": "com.codequest.academia",
-    "productName": "CodeQuest",
-    "files": [
-      "main.js",
-      "preload.js",
-      "CodeQuest.html",
-      "content/**/*"
-    ],
-    "win": {
-      "target": "nsis"
-    }
+    "concurrently": "^9.1.2"
   }
 }

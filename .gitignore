@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.env
+apps/api/.env
+apps/web/.env
+*.sqlite
+*.log
+.DS_Store

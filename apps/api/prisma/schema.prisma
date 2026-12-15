@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Track {
+  SQL
+  PYTHON
+  JAVA
+}
+
+enum Difficulty {
+  FOUNDATION
+  INTERMEDIATE
+  ADVANCED
+  BOSS
+}
+
+enum SubmissionStatus {
+  PASSED
+  FAILED
+  ERROR
+}
+
+model User {
+  id           String              @id @default(cuid())
+  email        String?             @unique
+  passwordHash String?
+  name         String
+  handle       String              @unique
+  isGuest      Boolean             @default(false)
+  githubId     String?             @unique
+  googleId     String?             @unique
+  bio          String              @default("Ingeniero en formación en CodeQuest Studio")
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  progress     UserStageProgress[]
+  submissions  Submission[]
+  certificates Certificate[]
+  activity     ActivityDay[]
+}
+
+model Project {
+  id               String              @id @default(cuid())
+  slug             String              @unique
+  track            Track
+  title            String
+  subtitle         String
+  description      String
+  difficulty       Difficulty
+  isBoss           Boolean             @default(false)
+  skillTags        String[]
+  estimatedMinutes Int                 @default(45)
+  orderIndex       Int                 @default(0)
+  stages           ProjectStage[]
+  progress         UserStageProgress[]
+  submissions      Submission[]
+  certificates     Certificate[]
+}
+
+model ProjectStage {
+  id            String              @id @default(cuid())
+  projectId     String
+  project       Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageIndex    Int
+  title         String
+  briefMarkdown String
+  objectives    String[]
+  starterFiles  Json
+  solutionFiles Json
+  testSuite     Json
+  sqlSchema     Json?
+  hints         String[]
+  progress      UserStageProgress[]
+  submissions   Submission[]
+
+  @@unique([projectId, stageIndex])
+}
+
+model UserStageProgress {
+  id           String       @id @default(cuid())
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId    String
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId      String
+  stage        ProjectStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  files        Json
+  passed       Boolean      @default(false)
+  testsPassed  Int          @default(0)
+  testsTotal   Int          @default(0)
+  aiScore      Int?
+  aiEvaluation Json?
+  lastRunAt    DateTime?
+  completedAt  DateTime?
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([userId, stageId])
+}
+
+model Submission {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId    String
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId      String
+  stage        ProjectStage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  files        Json
+  status       SubmissionStatus
+  stdout       String
+  stderr       String
+  testResults  Json
+  aiEvaluation Json?
+  executionMs  Int              @default(0)
+  createdAt    DateTime         @default(now())
+}
+
+model Certificate {
+  id                     String   @id @default(cuid())
+  publicCode             String   @unique
+  userId                 String
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId              String
+  project                Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  track                  Track
+  title                  String
+  aiAverageScore         Int
+  completedFilesSnapshot Json
+  issuedAt               DateTime @default(now())
+
+  @@unique([userId, projectId])
+}
+
+model ActivityDay {
+  id          String @id @default(cuid())
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        String
+  runsCount   Int    @default(0)
+  passedCount Int    @default(0)
+
+  @@unique([userId, date])
+}
