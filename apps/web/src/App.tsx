@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { TerminalSquare, FolderGit2, BarChart3, UserCheck, LogOut } from 'lucide-react';
+import {
+  FolderGit2,
+  BarChart3,
+  UserCheck,
+  LogOut,
+  Moon,
+  Sun,
+  Waves,
+  Sparkles,
+  CheckCircle2,
+} from 'lucide-react';
 import {
   api,
   setStoredToken,
@@ -7,6 +17,7 @@ import {
   type ProjectSummary,
   type User,
 } from './lib/api';
+import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import { CatalogView } from './components/CatalogView';
 import { WorkspaceView } from './components/WorkspaceView';
 import { ProfileView } from './components/ProfileView';
@@ -33,8 +44,15 @@ function parseLocation(): RouteState {
   return { view: 'catalog' };
 }
 
+const THEME_OPTIONS: Array<{ id: ThemeMode; label: string; icon: typeof Moon }> = [
+  { id: 'dark', label: 'Oscuro', icon: Moon },
+  { id: 'light', label: 'Claro', icon: Sun },
+  { id: 'sea', label: 'Marino', icon: Waves },
+];
+
 export function App() {
   const [route, setRoute] = useState<RouteState>(parseLocation);
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [user, setUser] = useState<User | null>(null);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [overview, setOverview] = useState<ProfileOverview | null>(null);
@@ -42,6 +60,10 @@ export function App() {
   const [openAiConfigured, setOpenAiConfigured] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [bootError, setBootError] = useState('');
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   function navigate(next: RouteState) {
     const url =
@@ -121,89 +143,177 @@ export function App() {
     if (route.view === 'profile') await refreshProfile();
   }
 
-  return (
-    <div className="min-h-screen bg-[#0b0e14] text-[#e6edf3]">
-      {/* Studio Top Bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#0b0e14]/95 px-4 backdrop-blur-md sm:px-6 print:hidden">
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'catalog' })}
-            className="flex items-center gap-2.5 text-left"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#161e2e] border border-white/10 text-sky-400">
-              <TerminalSquare className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-slate-100">
-              CodeQuest <span className="font-mono font-normal text-slate-400">Studio</span>
-            </span>
-          </button>
+  const totalStages = projects.reduce((sum, p) => sum + p.stagesCount, 0);
+  const completedStages = projects.reduce((sum, p) => sum + p.passedStagesCount, 0);
+  const isWorkspace = route.view === 'workspace';
 
-          <nav className="flex items-center gap-1" aria-label="Navegación principal">
+  return (
+    <div
+      className={`min-h-screen pb-20 md:pb-0 ${isWorkspace ? 'pb-0' : ''}`}
+      style={{ color: 'var(--text)' }}
+    >
+      {/* Original CodeQuest Topbar */}
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur-md print:hidden"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--bg) 88%, transparent)',
+          borderColor: 'var(--line)',
+        }}
+      >
+        <div
+          className={`mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6 ${
+            isWorkspace ? 'max-w-full' : 'max-w-6xl'
+          }`}
+        >
+          {/* Brand Mark */}
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => navigate({ view: 'catalog' })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                route.view === 'catalog' || route.view === 'workspace'
-                  ? 'bg-[#171f2e] text-slate-100'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              className="flex items-center gap-2.5 text-left"
             >
-              <FolderGit2 className="h-3.5 w-3.5" />
-              Proyectos
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate({ view: 'profile' })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                route.view === 'profile'
-                  ? 'bg-[#171f2e] text-slate-100'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Skill Tree &amp; Perfil
-            </button>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {user && (
-            <>
-              <span className="hidden font-mono text-xs text-slate-400 sm:inline">
-                @{user.handle}
+              <span className="cq-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 28" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="10 8 4 14 10 20" />
+                  <polyline points="18 8 24 14 18 20" />
+                  <line x1="15.5" y1="6" x2="12.5" y2="22" />
+                </svg>
               </span>
-              {user.isGuest ? (
-                <button
-                  type="button"
-                  onClick={() => setAuthOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+              <span className="text-lg font-extrabold tracking-tight" style={{ color: 'var(--text)' }}>
+                Code<em className="not-italic" style={{ color: 'var(--accent)' }}>Quest</em>
+              </span>
+            </button>
+
+            {/* Centered-style Pill Navigation (Desktop) */}
+            <nav
+              className="cq-nav-pill hidden items-center gap-1 p-1 md:flex"
+              aria-label="Navegación principal"
+            >
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'catalog' })}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition"
+                style={
+                  route.view === 'catalog' || route.view === 'workspace'
+                    ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                    : { color: 'var(--dim)' }
+                }
+              >
+                <FolderGit2 className="h-3.5 w-3.5" />
+                Proyectos
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'profile' })}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition"
+                style={
+                  route.view === 'profile'
+                    ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                    : { color: 'var(--dim)' }
+                }
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                Skill Tree &amp; Perfil
+              </button>
+            </nav>
+          </div>
+
+          {/* Right Rail: Progress + 3 Themes (Oscuro / Claro / Marino) + Account */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {totalStages > 0 && (
+              <div
+                className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold lg:flex"
+                style={{ backgroundColor: 'var(--panel)', border: '1px solid var(--line)' }}
+                title="Etapas aprobadas"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--green)' }} />
+                <span>
+                  {completedStages}/{totalStages}
+                </span>
+              </div>
+            )}
+
+            {/* Theme Switcher */}
+            <div
+              className="inline-flex items-center rounded-full p-0.5"
+              style={{ backgroundColor: 'var(--panel)', border: '1px solid var(--line)' }}
+              role="group"
+              aria-label="Selector de tema"
+            >
+              {THEME_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTheme(opt.id)}
+                    title={`Tema ${opt.label}`}
+                    aria-label={`Tema ${opt.label}`}
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold transition"
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--violet)', color: '#ffffff' }
+                        : { color: 'var(--dim)' }
+                    }
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span className="hidden xl:inline">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {user && (
+              <>
+                <span
+                  className="hidden font-mono text-xs sm:inline"
+                  style={{ color: 'var(--dim)' }}
                 >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  Guardar cuenta
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Cerrar sesión"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#111620] px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Salir</span>
-                </button>
-              )}
-            </>
-          )}
+                  @{user.handle}
+                </span>
+                {user.isGuest ? (
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(true)}
+                    className="cq-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
+                  >
+                    <UserCheck className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Guardar cuenta</span>
+                    <span className="sm:hidden">Cuenta</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    title="Cerrar sesión"
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition"
+                    style={{
+                      backgroundColor: 'var(--panel)',
+                      border: '1px solid var(--line)',
+                      color: 'var(--text)',
+                    }}
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Salir</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </header>
 
       {bootError && route.view !== 'certificate' ? (
         <div className="mx-auto max-w-xl px-4 py-16 text-center">
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6">
-            <h2 className="text-base font-semibold text-rose-200">Backend no disponible</h2>
-            <p className="mt-2 text-xs text-rose-300">{bootError}</p>
+          <div className="cq-card p-6">
+            <h2 className="text-base font-semibold" style={{ color: 'var(--red)' }}>
+              Backend no disponible
+            </h2>
+            <p className="mt-2 text-xs" style={{ color: 'var(--dim)' }}>
+              {bootError}
+            </p>
           </div>
         </div>
       ) : (
@@ -214,12 +324,14 @@ export function App() {
               openAiConfigured={openAiConfigured}
               onOpenProject={(slug) => navigate({ view: 'workspace', slug })}
               onOpenCertificate={(publicCode) => navigate({ view: 'certificate', publicCode })}
+              onOpenProfile={() => navigate({ view: 'profile' })}
             />
           )}
 
           {route.view === 'workspace' && (
             <WorkspaceView
               slug={route.slug}
+              theme={theme}
               onBack={() => navigate({ view: 'catalog' })}
               onProjectUpdated={() => {
                 refreshData().catch(() => {});
@@ -242,12 +354,17 @@ export function App() {
               />
             ) : profileError ? (
               <div className="mx-auto max-w-xl px-4 py-16 text-center">
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6">
-                  <p className="text-sm text-rose-200">{profileError}</p>
+                <div className="cq-card p-6">
+                  <p className="text-sm" style={{ color: 'var(--red)' }}>
+                    {profileError}
+                  </p>
                 </div>
               </div>
             ) : (
-              <div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-slate-400">
+              <div
+                className="mx-auto max-w-xl px-4 py-16 text-center text-sm"
+                style={{ color: 'var(--dim)' }}
+              >
                 Cargando perfil y Skill Tree...
               </div>
             ))}
@@ -259,6 +376,54 @@ export function App() {
             />
           )}
         </main>
+      )}
+
+      {/* Original CodeQuest Mobile Bottom Nav */}
+      {!isWorkspace && (
+        <nav
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 gap-1 border-t px-2 py-1.5 backdrop-blur-md md:hidden print:hidden"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--card) 95%, transparent)',
+            borderColor: 'var(--line)',
+          }}
+          aria-label="Menú móvil"
+        >
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'catalog' })}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold"
+            style={
+              route.view === 'catalog'
+                ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                : { color: 'var(--dim)' }
+            }
+          >
+            <FolderGit2 className="h-4 w-4" />
+            Proyectos
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'profile' })}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold"
+            style={
+              route.view === 'profile'
+                ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                : { color: 'var(--dim)' }
+            }
+          >
+            <BarChart3 className="h-4 w-4" />
+            Perfil
+          </button>
+          <button
+            type="button"
+            onClick={() => setAuthOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold"
+            style={{ color: 'var(--dim)' }}
+          >
+            <Sparkles className="h-4 w-4" />
+            {user?.isGuest ? 'Cuenta' : 'Sesión'}
+          </button>
+        </nav>
       )}
 
       <AuthModal

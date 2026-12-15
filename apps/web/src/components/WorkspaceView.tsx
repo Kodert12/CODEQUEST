@@ -29,9 +29,11 @@ import {
   type SqlTableResult,
   type WorkspaceFile,
 } from '../lib/api';
+import type { ThemeMode } from '../lib/theme';
 
 interface WorkspaceViewProps {
   slug: string;
+  theme: ThemeMode;
   onBack: () => void;
   onProjectUpdated: () => void;
   onOpenCertificate: (publicCode: string) => void;
@@ -196,6 +198,7 @@ function renderFormattedText(text: string) {
 
 export function WorkspaceView({
   slug,
+  theme,
   onBack,
   onProjectUpdated,
   onOpenCertificate,
@@ -519,7 +522,10 @@ export function WorkspaceView({
   const nextStage = project.stages.find((s) => s.stageIndex === stageIdx + 1);
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden bg-[#0b0e14]">
+    <div
+      className="flex h-[calc(100vh-4rem)] flex-col overflow-hidden"
+      style={{ backgroundColor: 'var(--bg)' }}
+    >
       {/* Workspace Subheader */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0f131b] px-4 py-2">
         <div className="flex items-center gap-3 min-w-0">
@@ -869,7 +875,7 @@ export function WorkspaceView({
                       Evaluación Inteligente con ChatGPT
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      Haz clic en <strong>Evaluar con ChatGPT</strong> para analizar soluciones alternativas válidas, casos borde y calidad de ingeniería.
+                      Haz clic en <strong>Evaluar con IA</strong> para analizar la rúbrica de calidad, casos borde y observaciones técnicas de tu solución.
                     </p>
                   </div>
                 ) : (
@@ -1174,14 +1180,14 @@ export function WorkspaceView({
                 type="button"
                 onClick={handleEvaluate}
                 disabled={running || evaluating}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                className="cq-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
               >
                 {evaluating ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Sparkles className="h-3.5 w-3.5" />
                 )}
-                Evaluar con ChatGPT
+                Evaluar con IA
               </button>
             </div>
           </div>
@@ -1196,7 +1202,7 @@ export function WorkspaceView({
             <Editor
               height="100%"
               language={activeFile?.language || 'plaintext'}
-              theme="vs-dark"
+              theme={theme === 'light' ? 'vs' : 'vs-dark'}
               value={activeFile?.content || ''}
               onChange={(val) => updateFileContent(val ?? '')}
               onMount={(editor, monaco) => {

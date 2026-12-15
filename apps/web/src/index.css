@@ -2,17 +2,81 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: dark;
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Original CodeQuest Dark Palette */
+    --bg: #0a0c18;
+    --card: #141829;
+    --panel: #1b2035;
+    --line: #2b324b;
+    --text: #f4f5ff;
+    --dim: #abb4d1;
+    --accent: #b2a3ff;
+    --violet: #6942df;
+    --green: #56dec1;
+    --warn: #ffb275;
+    --red: #ff968e;
+    --tint: #292348;
+    --shadow: 0 12px 35px rgba(4, 5, 17, 0.28);
+    --hero-bg: radial-gradient(ellipse at 90% 90%, rgba(118, 99, 250, 0.6), transparent 65%),
+      linear-gradient(122deg, #271952, #432886 67%, #3f3595);
+    --hero-border: rgba(154, 128, 240, 0.35);
+    --bg-glow: radial-gradient(ellipse at 50% -240px, rgba(118, 70, 238, 0.2), transparent 680px);
+  }
+
+  body.light {
+    color-scheme: light;
+    --bg: #f4f5fc;
+    --card: #ffffff;
+    --panel: #f2f4fb;
+    --line: #dce0ef;
+    --text: #191b32;
+    --dim: #515d76;
+    --accent: #5b39c4;
+    --violet: #6942df;
+    --green: #08785f;
+    --warn: #a34e09;
+    --red: #b52635;
+    --tint: #ede8ff;
+    --shadow: 0 8px 30px rgba(51, 36, 130, 0.08);
+    --hero-bg: radial-gradient(ellipse at 90% 90%, rgba(118, 99, 250, 0.5), transparent 65%),
+      linear-gradient(122deg, #32216b, #5332a8 67%, #4b3fb5);
+    --hero-border: rgba(105, 66, 223, 0.28);
+    --bg-glow: radial-gradient(ellipse at 50% -240px, rgba(105, 66, 223, 0.12), transparent 620px);
+  }
+
+  body.sea {
+    color-scheme: dark;
+    --bg: #061822;
+    --card: #0e2938;
+    --panel: #123346;
+    --line: #245065;
+    --text: #f0f9ff;
+    --dim: #acc8d4;
+    --accent: #6eeadd;
+    --violet: #047768;
+    --green: #56dec1;
+    --warn: #ffb275;
+    --red: #ff968e;
+    --tint: #153f49;
+    --shadow: 0 12px 35px rgba(2, 12, 18, 0.35);
+    --hero-bg: radial-gradient(ellipse at 90% 90%, rgba(45, 212, 191, 0.38), transparent 65%),
+      linear-gradient(122deg, #072838, #0b4a5e 65%, #076061);
+    --hero-border: rgba(110, 234, 221, 0.3);
+    --bg-glow: radial-gradient(ellipse at 50% -240px, rgba(110, 234, 221, 0.16), transparent 680px);
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #0b0e14;
-    color: #e6edf3;
-    scrollbar-color: #2a3344 #0b0e14;
+    background: var(--bg-glow), var(--bg);
+    background-repeat: no-repeat;
+    color: var(--text);
+    scrollbar-color: var(--line) var(--bg);
     scrollbar-width: thin;
+    min-height: 100svh;
   }
 
   code,
@@ -22,20 +86,126 @@
   }
 }
 
+/* Original CodeQuest Signature Components */
+.cq-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #976dfe, #5325db);
+  color: #ffffff;
+  transform: rotate(-6deg);
+  box-shadow: 0 6px 16px rgba(83, 37, 219, 0.35);
+  transition: transform 0.16s ease;
+}
+
+body.sea .cq-mark {
+  background: linear-gradient(145deg, #2dd4bf, #047768);
+  box-shadow: 0 6px 16px rgba(4, 119, 104, 0.35);
+}
+
+.cq-mark:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+
+.cq-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.cq-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+}
+
+.cq-hero {
+  background: var(--hero-bg);
+  border: 1px solid var(--hero-border);
+  border-radius: 24px;
+  color: #ffffff;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.cq-nav-pill {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+}
+
+.cq-btn-primary {
+  background: var(--violet);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(63, 38, 186, 0.25);
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.cq-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+}
+
+.cq-btn-soft {
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid transparent;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cq-btn-soft:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.cq-chip {
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 9999px;
+  font-weight: 650;
+}
+
+.cq-input {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 12px;
+}
+
+.cq-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Light theme compatibility overrides for rich dark-studio workspace subpanels */
+body.light .cq-workspace-surface {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--line);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0e14;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #283142;
+  background: var(--line);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a465e;
+  background: var(--accent);
 }

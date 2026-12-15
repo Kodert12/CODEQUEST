@@ -9,6 +9,7 @@ import {
   Bug,
   Award,
   Sparkles,
+  BarChart3,
 } from 'lucide-react';
 import type { ProjectSummary, Track } from '../lib/api';
 
@@ -17,137 +18,280 @@ interface CatalogViewProps {
   openAiConfigured: boolean;
   onOpenProject: (slug: string) => void;
   onOpenCertificate: (publicCode: string) => void;
+  onOpenProfile: () => void;
 }
 
-const TRACK_META: Record<Track, { label: string; color: string; icon: typeof Database }> = {
-  SQL: { label: 'SQL & Datos', color: 'text-sky-400 bg-sky-500/10', icon: Database },
-  PYTHON: { label: 'Python Ingeniería', color: 'text-amber-400 bg-amber-500/10', icon: Terminal },
-  JAVA: { label: 'Java 21 OOP', color: 'text-rose-400 bg-rose-500/10', icon: Coffee },
+const TRACK_META: Record<
+  Track,
+  { label: string; colorVar: string; icon: typeof Database }
+> = {
+  SQL: { label: 'SQL & Datos', colorVar: '#56dec1', icon: Database },
+  PYTHON: { label: 'Python Ingeniería', colorVar: '#ffb275', icon: Terminal },
+  JAVA: { label: 'Java OOP', colorVar: '#b2a3ff', icon: Coffee },
 };
+
+const STARS = Array.from({ length: 42 }, (_, i) => ({
+  cx: (i * 137) % 439,
+  cy: (i * i * 71) % 279,
+  r: (i % 3) * 0.6 + 0.5,
+}));
+
+function OrbitMascot() {
+  return (
+    <svg
+      className="w-full max-w-[330px] select-none drop-shadow-xl"
+      viewBox="0 0 440 280"
+      aria-hidden="true"
+    >
+      {STARS.map((s, idx) => (
+        <circle key={idx} fill="white" opacity="0.65" cx={s.cx} cy={s.cy} r={s.r} />
+      ))}
+      <g transform="rotate(-22 235 150)">
+        <circle cx="235" cy="150" r="112" fill="#ae8aff" />
+        <path
+          d="M132 127 Q236 186 340 127M146 196 Q230 240 324 196"
+          stroke="#9672ee"
+          strokeWidth="26"
+          fill="none"
+        />
+        <ellipse
+          cx="235"
+          cy="150"
+          rx="198"
+          ry="41"
+          stroke="#e3d2ff"
+          strokeWidth="9"
+          fill="none"
+        />
+      </g>
+      <g transform="rotate(10 235 140)" stroke="#382077" strokeWidth="6">
+        <rect x="187" y="132" width="96" height="96" rx="35" fill="#d6d9ff" />
+        <path
+          d="M196 159L160 186M273 154L310 114M209 210L198 242M260 211L278 237"
+          stroke="#fff"
+          strokeWidth="26"
+          strokeLinecap="round"
+        />
+        <rect x="150" y="39" width="169" height="123" rx="56" fill="#fff" />
+        <rect x="166" y="60" width="137" height="84" rx="38" fill="#251d56" />
+        <path
+          d="M207 94v13M259 94v13"
+          stroke="#62ffdf"
+          strokeLinecap="round"
+          strokeWidth="13"
+        />
+        <path d="M221 116q12 14 24 0" fill="none" stroke="#62ffdf" />
+        <text
+          x="210"
+          y="198"
+          fill="#5632ac"
+          stroke="none"
+          fontSize="26"
+          fontWeight="bold"
+        >
+          &lt;/&gt;
+        </text>
+      </g>
+    </svg>
+  );
+}
 
 export function CatalogView({
   projects,
   openAiConfigured,
   onOpenProject,
   onOpenCertificate,
+  onOpenProfile,
 }: CatalogViewProps) {
   const [filter, setFilter] = useState<'ALL' | Track>('ALL');
 
   const visible = filter === 'ALL' ? projects : projects.filter((p) => p.track === filter);
-
   const totalStages = projects.reduce((sum, p) => sum + p.stagesCount, 0);
   const completedStages = projects.reduce((sum, p) => sum + p.passedStagesCount, 0);
+  const globalPct = totalStages > 0 ? Math.round((completedStages / totalStages) * 100) : 0;
+
+  const nextProject =
+    projects.find((p) => p.passedStagesCount > 0 && p.passedStagesCount < p.stagesCount) ||
+    projects.find((p) => p.passedStagesCount === 0) ||
+    projects[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* Studio Header */}
-      <section className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
-            Proyectos de Ingeniería y Datos
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-7 sm:px-6">
+      {/* Original CodeQuest Hero Banner with Orbital Robot */}
+      <section className="cq-hero grid grid-cols-1 items-center gap-6 p-6 sm:p-9 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="relative z-10 space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#d7ceff]">
+            <Sparkles className="h-3.5 w-3.5 text-[#56dec1]" />
+            CodeQuest · Academia Full-Stack de Ingeniería
+          </div>
+
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+            Construye proyectos reales en SQL, Python y Java
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
-            Sin cuestionarios de opción múltiple. Construye sistemas multi-archivo en el IDE, ejecuta
-            suites de unit tests reales y recibe Code Review semántico con ChatGPT.
+
+          <p className="max-w-xl text-sm leading-relaxed text-[#e7e1ff] sm:text-base">
+            Tu interfaz clásica de CodeQuest ahora potenciada con IDE multi-archivo (Monaco),
+            sandbox real con unit tests visibles y ocultos, y evaluación técnica instantánea.
           </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {nextProject && (
+              <button
+                type="button"
+                onClick={() => onOpenProject(nextProject.slug)}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#3b2378] shadow-md transition hover:-translate-y-0.5 hover:bg-[#f4f2ff]"
+              >
+                {completedStages > 0 ? 'Continuar misión' : 'Empezar ahora'}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              <BarChart3 className="h-4 w-4" />
+              Ver Skill Tree
+            </button>
+          </div>
+
+          {/* Compact Progress Strip inside Hero */}
+          <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-[#e7e1ff]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 font-medium">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#56dec1]" />
+              Progreso global: <strong className="font-mono text-white">{completedStages}/{totalStages}</strong> ({globalPct}%)
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 font-medium">
+              <Sparkles className="h-3.5 w-3.5 text-[#ffb275]" />
+              Evaluador: <strong className="text-white">{openAiConfigured ? 'IA + Local' : 'Analizador Local'}</strong>
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-lg border border-white/10 bg-[#111620] px-4 py-2.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Progreso global
-            </div>
-            <div className="mt-0.5 font-mono text-lg font-semibold text-slate-100">
-              {completedStages} <span className="text-sm font-normal text-slate-500">/ {totalStages} etapas</span>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-white/10 bg-[#111620] px-4 py-2.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Evaluador IA
-            </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-slate-200">
-              <Sparkles className={`h-4 w-4 ${openAiConfigured ? 'text-emerald-400' : 'text-amber-400'}`} />
-              {openAiConfigured ? 'ChatGPT Activo' : 'Analizador Local'}
-            </div>
-          </div>
+        <div className="flex items-center justify-center">
+          <OrbitMascot />
         </div>
       </section>
 
-      {/* Track Filters */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex rounded-lg border border-white/10 bg-[#111620] p-1">
-          {(['ALL', 'SQL', 'PYTHON', 'JAVA'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setFilter(t)}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
-                filter === t
-                  ? 'bg-[#1e2636] text-slate-100 shadow-xs'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {t === 'ALL' ? 'Todas las rutas' : TRACK_META[t].label}
-            </button>
-          ))}
+      {/* Section Title + Original Pill Track Tabs */}
+      <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+        <div
+          className="inline-flex flex-wrap items-center gap-1 rounded-2xl p-1.5"
+          style={{
+            backgroundColor: 'var(--card)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--shadow)',
+          }}
+        >
+          {(['ALL', 'SQL', 'PYTHON', 'JAVA'] as const).map((t) => {
+            const active = filter === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setFilter(t)}
+                className="rounded-xl px-4 py-2 text-xs font-bold transition"
+                style={
+                  active
+                    ? { backgroundColor: 'var(--tint)', color: 'var(--accent)' }
+                    : { color: 'var(--dim)' }
+                }
+              >
+                {t === 'ALL' ? 'Todas las rutas' : TRACK_META[t].label}
+              </button>
+            );
+          })}
         </div>
 
-        <span className="text-xs text-slate-500">
+        <span className="text-xs font-medium" style={{ color: 'var(--dim)' }}>
           {visible.length} proyecto{visible.length === 1 ? '' : 's'} disponible{visible.length === 1 ? '' : 's'}
         </span>
       </div>
 
-      {/* Projects Grid */}
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+      {/* Projects Grid with Original Rounded Cards */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {visible.map((project) => {
           const meta = TRACK_META[project.track];
           const Icon = meta.icon;
           const pct = project.stagesCount
             ? Math.round((100 * project.passedStagesCount) / project.stagesCount)
             : 0;
-          const isComplete = project.passedStagesCount === project.stagesCount && project.stagesCount > 0;
+          const isComplete =
+            project.passedStagesCount === project.stagesCount && project.stagesCount > 0;
 
           return (
             <article
               key={project.id}
-              className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#111620] p-6 transition hover:border-white/20"
+              className="cq-card flex flex-col justify-between p-6 transition hover:-translate-y-0.5"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${meta.color}`}>
-                      <Icon className="h-3.5 w-3.5" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+                      style={{
+                        backgroundColor: 'var(--tint)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <Icon className="h-3.5 w-3.5" style={{ color: meta.colorVar }} />
                       {project.track}
                     </span>
 
                     {project.isBoss ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300">
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--red) 16%, transparent)',
+                          color: 'var(--red)',
+                        }}
+                      >
                         <Bug className="h-3.5 w-3.5" />
-                        Proyecto Jefe · Debugging
+                        Jefe · Debugging
                       </span>
                     ) : (
-                      <span className="rounded-md bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-300">
+                      <span
+                        className="rounded-full px-2.5 py-1 text-xs font-semibold"
+                        style={{ backgroundColor: 'var(--panel)', color: 'var(--dim)' }}
+                      >
                         {project.stagesCount} etapas
                       </span>
                     )}
                   </div>
 
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
+                  <span
+                    className="flex items-center gap-1 text-xs font-medium"
+                    style={{ color: 'var(--dim)' }}
+                  >
                     <Clock className="h-3.5 w-3.5" />
                     {project.estimatedMinutes} min
                   </span>
                 </div>
 
-                <h2 className="mt-4 text-lg font-semibold text-slate-100">{project.title}</h2>
-                <p className="mt-1 text-xs font-medium text-slate-400">{project.subtitle}</p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">{project.description}</p>
+                <h2 className="mt-4 text-lg font-bold" style={{ color: 'var(--text)' }}>
+                  {project.title}
+                </h2>
+                <p className="mt-1 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                  {project.subtitle}
+                </p>
+                <p
+                  className="mt-2.5 text-sm leading-relaxed"
+                  style={{ color: 'var(--dim)' }}
+                >
+                  {project.description}
+                </p>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {project.skillTags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-white/10 bg-[#0b0e14] px-2 py-0.5 text-[11px] font-medium text-slate-400"
+                      className="rounded-lg px-2 py-0.5 text-[11px] font-medium"
+                      style={{
+                        backgroundColor: 'var(--panel)',
+                        border: '1px solid var(--line)',
+                        color: 'var(--dim)',
+                      }}
                     >
                       {tag}
                     </span>
@@ -155,22 +299,30 @@ export function CatalogView({
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-white/10 pt-4">
+              <div className="mt-6 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+                {/* Connected Stage Dots + Progress Bar */}
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">
+                  <span style={{ color: 'var(--dim)' }}>
                     Etapas aprobadas:{' '}
-                    <strong className="font-mono text-slate-200">
+                    <strong className="font-mono" style={{ color: 'var(--text)' }}>
                       {project.passedStagesCount}/{project.stagesCount}
                     </strong>
                   </span>
-                  <span className="font-mono text-slate-400">{pct}%</span>
+                  <span className="font-mono font-semibold" style={{ color: 'var(--accent)' }}>
+                    {pct}%
+                  </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#0b0e14]">
+
+                <div
+                  className="mt-2 h-2 w-full overflow-hidden rounded-full"
+                  style={{ backgroundColor: 'var(--line)' }}
+                >
                   <div
-                    className={`h-full transition-all duration-300 ${
-                      isComplete ? 'bg-emerald-400' : 'bg-sky-400'
-                    }`}
-                    style={{ width: `${pct}%` }}
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${pct}%`,
+                      backgroundColor: isComplete ? 'var(--green)' : 'var(--violet)',
+                    }}
                   />
                 </div>
 
@@ -178,21 +330,21 @@ export function CatalogView({
                   <button
                     type="button"
                     onClick={() => onOpenProject(project.slug)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-white"
+                    className="cq-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
                   >
                     {isComplete ? (
                       <>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-                        Revisar Workspace
+                        <CheckCircle2 className="h-4 w-4" style={{ color: '#56dec1' }} />
+                        Revisar Proyecto
                       </>
                     ) : project.passedStagesCount > 0 ? (
                       <>
-                        Continuar Proyecto
+                        Continuar Misión
                         <ArrowRight className="h-4 w-4" />
                       </>
                     ) : (
                       <>
-                        Abrir en Studio
+                        Abrir Misión
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}
@@ -202,7 +354,7 @@ export function CatalogView({
                     <button
                       type="button"
                       onClick={() => onOpenCertificate(project.certificate!.publicCode)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                      className="cq-btn-soft inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold"
                     >
                       <Award className="h-4 w-4" />
                       Certificado
